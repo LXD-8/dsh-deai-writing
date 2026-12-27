@@ -75,9 +75,30 @@ test('icon and skill body are usable packaged resources', () => {
 
   const skill = read('skills/deai-writing.md')
   assert.match(skill, /^# 去 AI 味写作/m)
-  assert.match(skill, /^## 先守住信息/m)
-  assert.match(skill, /^## 输出约定/m)
-  assert.match(skill, /^## 交付前核对/m)
+  assert.match(skill, /^## 信息底线/m)
+  assert.match(skill, /^## 翻译与界面文案/m)
+  assert.match(skill, /^## 工作方式/m)
+  assert.doesNotMatch(skill, /^## (输出约定|交付前核对)$/m)
+})
+
+test('translation review covers accuracy, consistency and space constraints', () => {
+  const skill = read('skills/deai-writing.md')
+
+  for (const rule of [
+    '**漏译**',
+    '**错译**',
+    '**增译**',
+    '产品名和必要缩写可以保留原文',
+    '准确、专业、简洁、自然',
+    '术语一致，写法统一',
+    '大小写、标点、空格统一',
+    '空间受限时适当缩短',
+    '关键限定、否定、数字、术语和占位符不能删',
+    '完整说明留在提示或帮助文本里',
+    '占位符、变量、参数顺序和格式说明保持原样',
+  ]) {
+    assert.ok(skill.includes(rule), `translation rules must include ${rule}`)
+  }
 })
 
 test('apply registers the packaged skill and forwards its disposer to the effect', () => {

@@ -24,9 +24,9 @@ export function apply(ctx) {
     ctx.skills.register({
       name: SKILL_NAME,
       description:
-        'Polish Chinese or English prose, UI copy, docs, commit messages and translations without AI-sounding patterns. Use for 去 AI 味、润色、humanize, de-slop, or a bilingual translation review. Preserves facts, numbers, limits, terminology and the original register.',
+        'Polish Chinese or English prose, UI copy, docs, commit messages and translations without AI-sounding patterns. Use for 去 AI 味、润色、humanize, de-slop, or a bilingual translation review. Checks omissions, mistranslations and additions; keeps facts, numbers, limits and terminology intact, and keeps translation accurate, professional, concise, natural and consistent within space limits.',
       whenToUse:
-        'Use when the user asks to remove AI tone, humanize writing, polish prose or UI copy, or review a translation for omissions, mistranslations, additions and stiff wording.',
+        'Use when the user asks to remove AI tone, humanize writing, polish prose or UI copy, or review a translation for omissions, mistranslations, additions, tone, terminology, capitalization, punctuation, spacing or length limits.',
       source: 'runtime',
       provider: PROVIDER,
       content: SKILL_TEXT,
