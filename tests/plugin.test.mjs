@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import * as plugin from '../index.js'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const REPOSITORY = 'https://github.com/LXD-8/dsh-deai-writing'
+
+function read(relativePath) {
+  return readFileSync(path.join(ROOT, relativePath), 'utf8')
+}
+
+test('manifest identifies the GitHub repository and exposes runtime resources', () => {
+  const manifest = JSON.parse(read('package.json'))
+
+  assert.equal(manifest.name, 'dsh-deai-writing')
+  assert.equal(manifest.type, 'module')
+  assert.equal(manifest.main, 'index.js')
+  assert.equal(manifest.icon, './icon.svg')
+  assert.equal(manifest.repository.type, 'git')
+  assert.equal(manifest.repository.url, `git+${REPOSITORY}.git`)
+  assert.equal(manifest.homepage, `${REPOSITORY}#readme`)
+  assert.equal(manifest.bugs.url, `${REPOSITORY}/issues`)
+  assert.equal(typeof manifest.engines.dsh, 'string')
+  assert.ok(manifest.engines.dsh.length > 0)
+
+  assert.deepEqual(manifest.exports, {
+    '.': './index.js',
+    './locale/*.json': './locale/*.json',
+    './icon': './icon.svg',
+    './package.json': './package.json',
+  })
+  assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
+
+  for (const required of ['index.js', 'cordis.patch.yml', 'locale/*.json', 'skills', 'icon.svg', 'README.md', 'LICENSE']) {
+    assert.ok(manifest.files.includes(required), `files must include ${required}`)
+  }
+  for (const file of ['index.js', 'cordis.patch.yml', 'locale/en.json', 'locale/zh.json', 'skills/deai-writing.md', 'icon.svg', 'README.md', 'LICENSE']) {
+    assert.ok(existsSync(path.join(ROOT, file)), `missing packaged file ${file}`)
+  }
+  assert.ok(statSync(path.join(ROOT, 'skills')).isDirectory())
+})
+
+test('patch inserts the plugin row under the package name', () => {
+  const manifest = JSON.parse(read('package.json'))
+  const patch = read(manifest.dsh.bundle.patch)
+
+  assert.match(patch, /^\s*- insert:/m)
+  assert.match(patch, /^\s*(?:-\s+)?id: dsh-deai-writing$/m)
+  assert.match(patch, /^\s*(?:-\s+)?name: '?dsh-deai-writing'?$/m)
+})
+
+test('locale metadata is plain, descriptive text in both languages', () => {
+  for (const locale of ['en', 'zh']) {
+    const metadata = JSON.parse(read(`locale/${locale}.json`)).meta
+    assert.equal(typeof metadata.title, 'string')
+    assert.ok(metadata.title.trim().length > 0)
+    assert.equal(typeof metadata.description, 'string')
+    assert.ok(metadata.description.trim().length > 20)
+    assert.doesNotMatch(metadata.title, /https?:\/\/|<|>/)
+    assert.doesNotMatch(metadata.description, /https?:\/\/|<|>/)
+  }
+})
+
+test('icon and skill body are usable packaged resources', () => {
+  const icon = readFileSync(path.join(ROOT, 'icon.svg'))
+  const iconText = icon.toString('utf8')
+
+  assert.ok(icon.byteLength <= 256 * 1024)
+  assert.match(iconText, /^<svg\b[^>]*\bxmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+  assert.match(iconText, /<\/svg>\s*$/)
+
+  const skill = read('skills/deai-writing.md')
+  assert.match(skill, /^# 去 AI 味写作/m)
+  assert.match(skill, /^## 先守住信息/m)
+  assert.match(skill, /^## 输出约定/m)
+  assert.match(skill, /^## 交付前核对/m)
+})
+
+test('apply registers the packaged skill and forwards its disposer to the effect', () => {
+  const expectedContent = read('skills/deai-writing.md')
+  const registrations = []
+  const effects = []
+  let disposeCalls = 0
+  const dispose = () => {
+    disposeCalls += 1
+  }
+
+  plugin.apply({
+    effect(setup) {
+      const cleanup = setup()
+      effects.push(cleanup)
+      return cleanup
+    },
+    skills: {
+      register(definition) {
+        registrations.push(definition)
+        return dispose
+      },
+    },
+  })
+
+  assert.equal(plugin.name, 'dsh-deai-writing')
+  assert.deepEqual(plugin.inject, ['skills'])
+  assert.equal(registrations.length, 1)
+  const [registration] = registrations
+  assert.equal(registration.name, 'deai-writing')
+  assert.equal(registration.source, 'runtime')
+  assert.equal(registration.provider, 'dsh-deai-writing')
+  assert.equal(registration.content, expectedContent)
+  assert.ok(registration.description.length > 20)
+  assert.ok(registration.whenToUse.length > 20)
+  assert.deepEqual(registration.resourceBase, {
+    kind: 'directory',
+    path: path.join(ROOT, 'skills') + path.sep,
+  })
+  assert.deepEqual(effects, [dispose])
+
+  effects[0]()
+  assert.equal(disposeCalls, 1)
+})

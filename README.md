@@ -2,6 +2,8 @@
 
 给 DeepSeek Harness（DSH）用的「去 AI 味」写作插件。它注册一个名为 `deai-writing` 的技能，告诉代理怎样删掉文字里的模板腔、空话、翻译腔和宣传腔，同时守住事实、数字、限定条件和技术术语。
 
+仓库地址：<https://github.com/LXD-8/dsh-deai-writing>
+
 规则参考了 [blader/humanizer](https://github.com/blader/humanizer)、[op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) 和 [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)，并针对中文写作、界面文案和中英对照翻译做了整理。
 
 ## 怎么用
@@ -30,17 +32,37 @@
 
 要求 DSH `^0.4.0-rc.1`。
 
-在 DSH 的 **Plugins → Add plugin** 里选择本仓库的本地目录，或填入 GitHub 仓库地址。本机开发时也可以把目录克隆到 `workspace/plugins/dsh-deai-writing`，再用插件管理添加这个本地目录。
+在 DSH 的 **Plugins → Add plugin** 中填入 GitHub 仓库地址：
+
+```text
+https://github.com/LXD-8/dsh-deai-writing
+```
+
+也可以填入 `github:LXD-8/dsh-deai-writing`。插件管理器会把安装固定在某个提交上；仓库有新提交后，在 **Plugins** 页面更新这个插件，或者移除后重新添加仓库地址。
+
+本机开发时，把仓库克隆到工作区的 `plugins/dsh-deai-writing`，再用插件管理添加这个本地目录。本地目录通过 `link:` 接入，修改文件后重新加载插件即可生效，无需先推送。
 
 安装后的技能名是 `deai-writing`，插件名是 `去 AI 味写作` / `De-AI writing`。
+
+## 本地检查
+
+测试使用 Node.js 内置测试运行器，要求 Node.js 22 或更新版本，无需安装依赖：
+
+```sh
+npm test
+```
+
+推送和拉取请求都会在 GitHub Actions 中运行同一套测试。
 
 ## 文件结构
 
 ```text
 dsh-deai-writing/
+├── .github/workflows/ci.yml # GitHub Actions 测试
 ├── cordis.patch.yml         # 插入一个 Host 插件行
 ├── index.js                 # 把技能正文注册到 ctx.skills
 ├── skills/deai-writing.md   # 代理实际读取的写作规则
+├── tests/plugin.test.mjs    # 清单、资源与注册生命周期的回归测试
 ├── locale/                  # 中英文标题与说明
 ├── icon.svg
 ├── README.md
