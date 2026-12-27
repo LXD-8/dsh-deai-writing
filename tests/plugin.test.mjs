@@ -75,29 +75,44 @@ test('icon and skill body are usable packaged resources', () => {
 
   const skill = read('skills/deai-writing.md')
   assert.match(skill, /^# 去 AI 味写作/m)
-  assert.match(skill, /^## 信息底线/m)
-  assert.match(skill, /^## 翻译与界面文案/m)
+  assert.match(skill, /^## 通用要求/m)
+  assert.match(skill, /^## 翻译审查/m)
+  assert.match(skill, /^## 界面文案/m)
   assert.match(skill, /^## 工作方式/m)
-  assert.doesNotMatch(skill, /^## (输出约定|交付前核对)$/m)
+  assert.doesNotMatch(skill, /^## (信息底线|输出约定|交付前核对|翻译与界面文案)$/m)
 })
 
-test('translation review covers accuracy, consistency and space constraints', () => {
+test('universal writing requirements cover completeness, quality, consistency and space constraints', () => {
   const skill = read('skills/deai-writing.md')
+  const general = skill.split(/^## 翻译审查$/m)[0]
 
   for (const rule of [
-    '**漏译**',
-    '**错译**',
-    '**增译**',
+    '**信息准确完整**',
+    '不漏关键信息',
+    '不改变原意',
+    '**不凭空增补**',
+    '不加原文没有',
+    '**准确、专业、简洁、自然**',
     '产品名和必要缩写可以保留原文',
-    '准确、专业、简洁、自然',
     '术语一致，写法统一',
     '大小写、标点、空格统一',
     '空间受限时适当缩短',
     '关键限定、否定、数字、术语和占位符不能删',
-    '完整说明留在提示或帮助文本里',
-    '占位符、变量、参数顺序和格式说明保持原样',
+    '完整说明留在提示、帮助文本或正文里',
+    '占位符、变量、参数顺序、格式说明、标识符和结构化数据保持原样',
   ]) {
-    assert.ok(skill.includes(rule), `translation rules must include ${rule}`)
+    assert.ok(general.includes(rule), `universal requirements must include ${rule}`)
+  }
+})
+
+test('translation review adds source-language checks on top of universal requirements', () => {
+  const skill = read('skills/deai-writing.md')
+  const translation = skill.split(/^## 翻译审查$/m)[1].split(/^## /m)[0]
+
+  assert.match(translation, /通用要求/)
+  assert.match(translation, /对照源语言/)
+  for (const rule of ['**漏译**', '**错译**', '**增译**', '**避免翻译腔**']) {
+    assert.ok(translation.includes(rule), `translation review must include ${rule}`)
   }
 })
 
