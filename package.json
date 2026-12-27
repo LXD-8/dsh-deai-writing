@@ -1,6 +1,6 @@
 {
   "name": "dsh-deai-writing",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Rewrite prose, UI copy and translations to remove AI-sounding patterns while keeping copy concise, accurate, consistent and within length limits.",
   "type": "module",

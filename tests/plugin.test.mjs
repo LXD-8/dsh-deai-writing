@@ -95,9 +95,8 @@ test('universal writing requirements cover completeness, quality, consistency an
     '不改变原意',
     '**不凭空增补**',
     '不加原文没有',
-    '**简明扼要**',
-    '文案要简明扼要',
-    '准确、专业、简洁、自然',
+    '**简明扼要，表达自然**',
+    '用词专业、得体',
     '产品名和必要缩写可以保留原文',
     '术语一致，写法统一',
     '大小写、标点、空格统一',
@@ -109,6 +108,7 @@ test('universal writing requirements cover completeness, quality, consistency an
   ]) {
     assert.ok(general.includes(rule), `universal requirements must include ${rule}`)
   }
+  assert.ok(!general.includes('准确、专业、简洁、自然'), 'requirements must not repeat equivalent qualities')
 })
 
 test('translation review adds source-language checks on top of universal requirements', () => {
