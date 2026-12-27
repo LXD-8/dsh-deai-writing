@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "De-AI writing",
-    "description": "Lets agents rewrite Chinese or English text without AI-sounding patterns: templated politeness, padded connectors, stacked modifiers and promotional wording give way to direct writing. Facts, numbers, limits and terminology stay intact. Use the deai-writing skill to polish articles, docs, UI copy, translations, commit messages and release notes. Every scenario requires accurate, professional, concise, natural wording: no missing, distorted or invented information; consistent terminology, capitalization, punctuation and spacing; and appropriate shortening within space limits."
+    "description": "Lets agents rewrite Chinese or English text without AI-sounding patterns: templated politeness, padded connectors, stacked modifiers and promotional wording give way to direct writing. Facts, numbers, limits and terminology stay intact. Use the deai-writing skill to polish articles, docs, UI copy, translations, commit messages and release notes. Every scenario requires concise, to-the-point copy that is accurate, professional and natural: no missing, distorted or invented information; consistent terminology, capitalization, punctuation and spacing; and appropriate shortening within space limits."
   }
 }
