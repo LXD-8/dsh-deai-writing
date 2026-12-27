@@ -1,0 +1,4 @@
+# De-AI writing bundle patch: one Host row that registers the deai-writing skill.
+- insert:
+    - id: dsh-deai-writing
+      name: 'dsh-deai-writing'

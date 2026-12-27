@@ -1,0 +1,50 @@
+{
+  "name": "dsh-deai-writing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rewrite prose, UI copy and translations to remove AI-sounding patterns while keeping facts, terminology and register.",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "skills",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "LI",
+    "url": "https://github.com/LXD-8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LXD-8/dsh-deai-writing.git"
+  },
+  "homepage": "https://github.com/LXD-8/dsh-deai-writing#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "de-ai-writing",
+    "humanizer",
+    "chinese",
+    "writing"
+  ]
+}
